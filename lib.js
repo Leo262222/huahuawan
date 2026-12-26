@@ -98,7 +98,7 @@ const shadeHex = (hex, k) => { const n = parseInt(hex.slice(1), 16), t = k < 0 ?
 const Art = {
   sheets: [], cache: new Map(), rs: 2,
   load(tick) {
-    let n = 0; return Promise.all(Array.from({ length: SHEETS }, (_, i) => new Promise((ok, no) => { const m = new Image(); m.onload = async () => { try { await m.decode(); } catch (e) { /* 老浏览器没有 decode，直接用 */ } /* 先解码铺到画布上，免得玩的时候第一次用到才解码、卡一下 */ const v = document.createElement('canvas'); v.width = m.naturalWidth; v.height = m.naturalHeight; const k = v.getContext('2d', { willReadFrequently: true }); k.drawImage(m, 0, 0); k.getImageData(0, 0, 1, 1); this.sheets[i] = v; tick(++n / SHEETS); ok(); }; m.onerror = () => no(new Error('素材没有加载成功')); m.src = `s${i}.webp?v=1`; })));
+    let n = 0; return Promise.all(Array.from({ length: SHEETS }, (_, i) => new Promise((ok, no) => { const m = new Image(); m.onload = async () => { try { await m.decode(); } catch (e) { /* 老浏览器没有 decode，直接用 */ } /* 先解码铺到画布上，免得玩的时候第一次用到才解码、卡一下 */ try { const v = document.createElement('canvas'); v.width = m.naturalWidth; v.height = m.naturalHeight; const k = v.getContext('2d', { willReadFrequently: true }); k.drawImage(m, 0, 0); k.getImageData(0, 0, 1, 1); this.sheets[i] = v; } catch (e) { this.sheets[i] = m; } tick(++n / SHEETS); ok(); }; m.onerror = () => no(new Error('素材没有加载成功')); m.src = `s${i}.webp?v=1`; })));
   },
   /* 取某个大小的图，缩小和换色的结果都缓存 */
   get(id, size) {

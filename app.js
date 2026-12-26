@@ -52,7 +52,7 @@ class Stage {
   }
   /* 新开一局 */
   make(demo) {
-    this.demo = demo; this.level = Store.d.lv[this.def.id] || 1; this.best = Store.d.best[this.def.id] || 0;
+    this.demo = demo; this.level = Math.max(1, Math.floor(+Store.d.lv[this.def.id]) || 1); this.best = Store.d.best[this.def.id] || 0;
     this.fx = []; this.timers = []; this.t = 0; this.shk = 0; this.over = null; this.msg = null; this.gest = null; this.botWait = 0.6; this.held = false;
     this.hudA = this.hudB = null; this.hud('', '');
     this.o = this.def.make(this);
@@ -105,8 +105,9 @@ class Stage {
   /* ---- 提供给游戏用的接口 ---- */
   bg(c, a, b) { const g = c.createLinearGradient(0, this.U, 0, this.D); g.addColorStop(0, a); g.addColorStop(1, b || a); c.fillStyle = g; c.fillRect(this.L - 12, this.U - 12, this.R - this.L + 24, this.D - this.U + 24); }
   /* 不动的背景先画好一张，每帧直接贴 */
-  pre(fn) {
-    const p = 14, w = this.R - this.L + p * 2, h = this.D - this.U + p * 2, q = this.k * this.dpr, x = this.L - p, y = this.U - p, cv = document.createElement('canvas'); cv.width = Math.ceil(w * q); cv.height = Math.ceil(h * q); const c = cv.getContext('2d');
+  pre(fn) { let key = '', d; return k => { const n = [this.L, this.R, this.U, this.D, this.k * this.dpr].join(); if (n !== key) { key = n; d = this.pre0(fn); } d(k); }; } /* 屏幕尺寸变了就重画 */
+  pre0(fn) {
+    const p = 14, w = this.R - this.L + p * 2, h = this.D - this.U + p * 2, q = this.k * this.dpr, x = this.L - p, y = this.U - p, cv = this.bgCv || (this.bgCv = document.createElement('canvas')); cv.width = Math.ceil(w * q); cv.height = Math.ceil(h * q); const c = cv.getContext('2d');
     c.setTransform(q, 0, 0, q, -x * q, -y * q); c.save(); fn(c); c.restore(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'destination-over'; const e = Math.ceil(p * q); c.drawImage(cv, e, e, cv.width - e * 2, cv.height - e * 2, 0, 0, cv.width, cv.height); return k => k.drawImage(cv, x, y, w, h);
   }
   s(n) { if (!this.demo) Snd.play(n); }
@@ -237,7 +238,7 @@ const Feed = {
     root.addEventListener('contextmenu', e => e.preventDefault());
     let wheel = 0; root.addEventListener('wheel', e => { const n = performance.now(); if (this.cur.state === 'play' || n - wheel < 650 || Math.abs(e.deltaY) < 12) return; wheel = n; this.go(e.deltaY > 0 ? 1 : -1); }, { passive: true });
     addEventListener('keydown', e => { if ($('#sheet').classList.contains('open')) { if (e.key === 'Escape') Sheet.close(); return; } if (this.cur.state === 'play') { if (e.key === 'Escape') this.cur.idle(); return; } if (e.key === 'ArrowDown') this.go(1); if (e.key === 'ArrowUp') this.go(-1); if (e.key === 'Enter' && document.activeElement === document.body) this.cur.play(); });
-    const click = (id, f) => $(id).addEventListener('click', () => { if (!this.moved) f(); });
+    const click = (id, f) => $(id).addEventListener('click', () => { if (!this.moved && !this.anim) f(); });
     click('#like', () => { const id = this.cur.def.id; if (Store.d.like[id]) delete Store.d.like[id]; else { Store.d.like[id] = 1; Snd.play('good'); } Store.save(); this.sync(); });
     click('#snd', () => { Snd.on = !Snd.on; Store.d.snd = Snd.on; Store.save(); if (Snd.on) { Snd.unlock(); Snd.play('good'); } toast(Snd.on ? '声音已打开' : '声音已关闭'); this.sync(); });
     click('#all', () => Sheet.open()); click('#share', share);
