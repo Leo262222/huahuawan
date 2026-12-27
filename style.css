@@ -1,3 +1,5 @@
+@font-face{font-family:KuaiLe;src:url(title.woff2?v=3) format('woff2');font-weight:400 800;font-display:swap}
+@font-face{font-family:Num;src:url(num.woff2?v=3) format('woff2');font-weight:400 800;font-display:swap}
 :root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--ink:#15161c;--go:#ffd23f}
 @property --st{syntax:'<length>';inherits:true;initial-value:0px}
 @property --sb{syntax:'<length>';inherits:true;initial-value:0px}
@@ -60,9 +62,28 @@ body[data-s=play] :is(#tabs,#rail){display:none}body[data-s=over] #tabs{display:
 #grid b{margin-top:7px;font-size:14px}#grid small{font-size:12px;color:#a9adba}
 #toast{position:absolute;left:50%;top:22%;transform:translate(-50%,-8px);max-width:86%;padding:10px 18px;border-radius:14px;background:#000d;font-size:14px;opacity:0;transition:.2s;pointer-events:none;overflow-wrap:anywhere;text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,0)}
-@media (max-height:560px){.start{top:42%}#rail{gap:6px}.info p{font-size:14px}}
+.start{top:63%}#tip{top:72%}
+@media (max-height:560px){.start{top:46%}#rail{gap:6px}.info p{font-size:14px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 .hud .hp{display:inline-block;width:17px;height:17px;margin-right:2px;vertical-align:-2px;fill:#ff4d67;stroke:none}
 #load{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:16px;background:#ffd23f;color:var(--ink);transition:opacity .25s,visibility .25s}
 #load b{font-size:40px;font-weight:900;letter-spacing:2px}#load div{width:170px;height:10px;border-radius:9px;background:#0002;overflow:hidden}#load i{display:block;height:100%;border-radius:9px;background:var(--ink);transform:scaleX(0);transform-origin:left;transition:transform .2s}#load p{font-size:14px;font-weight:600}
 .ready #load{opacity:0;visibility:hidden;pointer-events:none}
+.info h2,.start,.hud b,.hud span,.card h3,.num,.again,#tabs button,#sheet h2,#grid b,#load b{font-family:Num,KuaiLe,system-ui,"PingFang SC","Microsoft YaHei",sans-serif;font-weight:400}
+.info h2{font-size:29px;-webkit-text-stroke:5px #1a1040;paint-order:stroke fill;letter-spacing:1px}
+.shade{background:linear-gradient(#1a104066,#1a104000 90px,#1a104000 62%,#1a1040b8)}
+.start{background:linear-gradient(#fff3a0,#ffd21f 45%,#ffa012);color:#6a2300;font-size:22px;padding:14px 30px;border:3px solid #fff;box-shadow:0 6px 0 #c85a00,0 12px 22px #1a104066}
+.hud .x,.hud b,.hud span{background:linear-gradient(#5b4fd8,#33289e);border:2px solid #ffffffd9;box-shadow:0 3px 0 #1c1266}
+.hud b{font-size:20px;color:#ffe45a}.hud span{font-size:17px}
+.strip{background:linear-gradient(#3b2f9e,#251a70);color:#fff}
+.card{position:relative;padding-top:96px;background:linear-gradient(#fff,#e9f0ff);border:4px solid #fff;box-shadow:0 0 0 4px #5b4fd8,0 16px 40px #0a0438a0}
+.card.good{box-shadow:0 0 0 4px #ffb21f,0 16px 40px #0a0438a0}
+.card .trophy{position:absolute;inset:auto;left:50%;top:-62px;width:150px;height:150px;margin-left:-75px;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+.halo{display:none;position:absolute;left:50%;top:-107px;width:240px;height:240px;margin-left:-120px;border-radius:50%;background:repeating-conic-gradient(#ffe45acc 0 12deg,#ffe45a00 12deg 24deg);-webkit-mask:radial-gradient(#000 20%,#0000 68%);mask:radial-gradient(#000 20%,#0000 68%);animation:turn 9s linear infinite}.good .halo{display:block}
+@keyframes pop{from{transform:scale(.2) rotate(-24deg)}}@keyframes turn{to{transform:rotate(1turn)}}
+.card h3{font-size:24px;color:#4a3fc0}.good h3{color:#f0561f}.num{font-size:46px;color:#2a1f80}
+.again{font-size:21px;color:#fff;background:linear-gradient(#8ff04a,#2fc23a 50%,#1ba334);border:3px solid #fff;box-shadow:0 5px 0 #0f7a2a,0 0 0 2px #0f7a2a;text-shadow:0 2px 0 #0f7a2a}.again:active{box-shadow:0 1px 0 #0f7a2a,0 0 0 2px #0f7a2a}
+.panel{background:linear-gradient(#4a3fd0,#2a1f90)}#sheet h2{font-size:24px}#grid canvas{border:3px solid #fff;box-shadow:0 4px 0 #1c1266}#grid b{font-size:16px}#grid small{color:#cfd0ff}
+#load{background:radial-gradient(circle at 50% 42%,#ffe45a,#ff9a1f 60%,#ff5f4a)}#load b{font-size:58px;color:#fff;-webkit-text-stroke:9px #8a2300;paint-order:stroke fill}#load div{height:16px;border:3px solid #fff;background:#8a2300}#load i{background:#8ff04a}#load p{color:#fff}
+#tabs button{font-size:20px}
+.hud b,.hud span,.num,.again,#tabs button,#grid b{font-family:Num,system-ui,"PingFang SC","Microsoft YaHei",sans-serif;font-weight:800}.hud b{font-size:18px}.hud span{font-size:15px}#grid b{font-size:14px}#tabs button{font-size:17px}

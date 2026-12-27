@@ -11,7 +11,7 @@ const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.f
 const angDiff = (a, b) => { let d = (a - b) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d; };
 const inBox = (x, y, b) => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h;
 const DIR4 = [[0, -1], [1, 0], [0, 1], [-1, 0]];
-const PAL = ['#ff5a5f', '#2f9bff', '#ffc233', '#2fc98a', '#a56bff', '#ff8a3c', '#26c6da', '#ff7ab8'];
+const PAL = ['#ff3f52', '#1f8fff', '#ffc413', '#1fc95a', '#a24dff', '#ff7a1a', '#12c8e8', '#ff5cb0'];
 
 /* 游戏注册表 */
 const GAMES = [];
@@ -46,13 +46,13 @@ const oval = (c, x, y, a, b, col) => { c.beginPath(); c.ellipse(x, y, Math.max(0
 const line = (c, x1, y1, x2, y2, w, col) => { c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.lineWidth = w; c.strokeStyle = col; c.lineCap = 'round'; c.stroke(); };
 const FONT = 'system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
 function txt(c, s, x, y, size, col = '#fff', o = {}) {
-  c.font = `${o.w || 800} ${size}px ${FONT}`; c.textAlign = o.a || 'center'; c.textBaseline = 'middle';
+  c.font = o.w ? `${o.w} ${size}px ${FONT}` : `800 ${size}px Num,${FONT}`; c.textAlign = o.a || 'center'; c.textBaseline = 'middle';
   if (o.st) { c.lineJoin = 'round'; c.lineWidth = o.sw || size * 0.22; c.strokeStyle = o.st; c.strokeText(s, x, y); }
   c.fillStyle = col; c.fillText(s, x, y);
 }
 /* 自动换行，返回占用高度 */
 function wrap(c, s, x, y, size, maxW, col, o = {}) {
-  c.font = `${o.w || 800} ${size}px ${FONT}`;
+  c.font = o.w ? `${o.w} ${size}px ${FONT}` : `800 ${size}px Num,${FONT}`;
   const L = []; let cur = '';
   for (const ch of s) { if (ch === '\n' || c.measureText(cur + ch).width > maxW) { L.push(cur); cur = ch === '\n' ? '' : ch; } else cur += ch; }
   if (cur) L.push(cur);
@@ -77,10 +77,9 @@ const put = (c, s, x, y) => c.drawImage(s, x - s.pad, y - s.pad, s.lw, s.lh);
 function block(c, x, y, w, h, col, r = 9, d = 5) {
   w = Math.round(w); h = Math.round(h);
   put(c, spr(`b${w}|${h}|${col}|${r}|${d}`, w, h, k => {
-    box(k, 0, d * 0.6, w, h, r, 'rgba(0,0,0,.18)');
-    box(k, 0, 0, w, h, r, shade(col, -0.3));
-    rr(k, 0, 0, w, h - d, r); const g = k.createLinearGradient(0, 0, 0, h); g.addColorStop(0, shade(col, 0.22)); g.addColorStop(1, shade(col, -0.06)); k.fillStyle = g; k.fill();
-    rr(k, 2, 2, w - 4, (h - d) * 0.42, r - 2); k.fillStyle = 'rgba(255,255,255,.2)'; k.fill();
+    box(k, 0, d * 0.7, w, h, r, 'rgba(20,10,50,.28)'); box(k, 0, 0, w, h, r, shade(col, -0.45)); box(k, 0, 0, w, h - d * 0.45, r, shade(col, -0.22));
+    rr(k, 0, 0, w, h - d, r); let g = k.createLinearGradient(0, 0, 0, h - d); g.addColorStop(0, shade(col, 0.42)); g.addColorStop(0.45, col); g.addColorStop(1, shade(col, -0.1)); k.fillStyle = g; k.fill();
+    if (w > 14 && h - d > 12) { rr(k, 1.2, 1.2, w - 2.4, h - d - 2.4, r - 1); k.lineWidth = 1.6; g = k.createLinearGradient(0, 0, 0, h - d); g.addColorStop(0, 'rgba(255,255,255,.85)'); g.addColorStop(0.5, 'rgba(255,255,255,.12)'); g.addColorStop(1, 'rgba(255,255,255,.3)'); k.strokeStyle = g; k.stroke(); const q = Math.min(6, (h - d) * 0.14); rr(k, r * 0.55 + 1, 3.2, w - r * 1.1 - 2, (h - d) * 0.3, q + 3); k.fillStyle = 'rgba(255,255,255,.34)'; k.fill(); }
   }), x, y);
 }
 /* 有光泽的球 */
@@ -98,7 +97,7 @@ const shadeHex = (hex, k) => { const n = parseInt(hex.slice(1), 16), t = k < 0 ?
 const Art = {
   sheets: [], cache: new Map(), rs: 2,
   load(tick) {
-    let n = 0; return Promise.all(Array.from({ length: SHEETS }, (_, i) => new Promise((ok, no) => { const m = new Image(); m.onload = async () => { try { await m.decode(); } catch (e) { /* 老浏览器没有 decode，直接用 */ } /* 先解码铺到画布上，免得玩的时候第一次用到才解码、卡一下 */ try { const v = document.createElement('canvas'); v.width = m.naturalWidth; v.height = m.naturalHeight; const k = v.getContext('2d', { willReadFrequently: true }); k.drawImage(m, 0, 0); k.getImageData(0, 0, 1, 1); this.sheets[i] = v; } catch (e) { this.sheets[i] = m; } tick(++n / SHEETS); ok(); }; m.onerror = () => no(new Error('素材没有加载成功')); m.src = `s${i}.webp?v=1`; })));
+    let n = 0; return Promise.all(Array.from({ length: SHEETS + FXSHEETS }, (_, i) => new Promise((ok, no) => { const m = new Image(); m.onload = async () => { try { await m.decode(); } catch (e) { /* 老浏览器没有 decode，直接用 */ } /* 先解码铺到画布上，免得玩的时候第一次用到才解码、卡一下 */ try { const v = document.createElement('canvas'); v.width = m.naturalWidth; v.height = m.naturalHeight; const k = v.getContext('2d', { willReadFrequently: true }); k.drawImage(m, 0, 0); k.getImageData(0, 0, 1, 1); this.sheets[i] = v; } catch (e) { this.sheets[i] = m; } tick(++n / (SHEETS + FXSHEETS)); ok(); }; m.onerror = () => no(new Error('素材没有加载成功')); m.src = (i < SHEETS ? `s${i}` : `f${i - SHEETS}`) + '.webp?v=3'; })));
   },
   /* 取某个大小的图，缩小和换色的结果都缓存 */
   get(id, size) {
@@ -113,6 +112,14 @@ const Art = {
     if (this.cache.size > 900) this.cache.clear(); this.cache.set(key, cv); return cv;
   }
 };
+/* 特效帧：黑白的可以染色，彩色的直接用 */
+const Fxs = {
+  cache: new Map(), base: { Boom: 210, Puff: 130, Splash: 150, Beam: 460, Swirl: 200, Flame: 120, Confetti: 400, Rays: 420 },
+  tint(name, col) { const k = name + col; let v = this.cache.get(k); if (v) return v; const q = FXP[name]; v = document.createElement('canvas'); v.width = q[3]; v.height = q[4]; const c = v.getContext('2d'); c.drawImage(Art.sheets[SHEETS + q[0]], q[1], q[2], q[3], q[4], 0, 0, q[3], q[4]); c.globalCompositeOperation = 'source-in'; c.fillStyle = col; c.fillRect(0, 0, q[3], q[4]); if (this.cache.size > 160) this.cache.clear(); this.cache.set(k, v); return v; },
+  put(c, name, x, y, w, col, rot) { const q = FXP[name], h = w * q[8] / q[7]; if (q[3] < 2) return; const dx = q[5] * w, dy = q[6] * h, dw = q[3] / q[7] * w, dh = q[4] / q[8] * h; if (rot) { c.save(); c.translate(x, y); c.rotate(rot); x = y = 0; } if (col) c.drawImage(this.tint(name, col), x + dx, y + dy, dw, dh); else c.drawImage(Art.sheets[SHEETS + q[0]], q[1], q[2], q[3], q[4], x + dx, y + dy, dw, dh); if (rot) c.restore(); }
+};
+/* 背景图：用到哪张取哪张，没到之前先用纯色 */
+const Bgs = { m: {}, get(n) { let q = this.m[n]; if (!q) { q = this.m[n] = { img: new Image(), ok: false }; q.img.onload = () => { q.ok = true; }; q.img.src = `bg/${n}.webp?v=3`; } return q; } };
 /* im：以格子中心对齐；st：以落脚点对齐（站在地上的东西） */
 function im(c, id, x, y, s, r = 0, fl = 1) {
   const h = id.indexOf('#'), q = SPR[h < 0 ? id : id.slice(0, h)], cv = Art.get(id, s), w = q[3] / q[7] * s, hh = q[4] / q[7] * s;
@@ -123,12 +130,13 @@ function st(c, id, x, y, s, r = 0, fl = 1) {
   const h = id.indexOf('#'), q = SPR[h < 0 ? id : id.slice(0, h)], f = q[8] * s; if (!r) { im(c, id, x, y - f, s, 0, fl); return; }
   c.save(); c.translate(x, y); c.rotate(r); im(c, id, 0, -f, s, 0, fl); c.restore();
 }
-/* 四面斜角的方块 */
+/* 宝石方块：四面切角 + 内芯发光 */
 function bev(c, x, y, s, col) {
   s = Math.round(s); put(c, spr(`v${s}|${col}`, s, s, k => {
-    const b = s * 0.17, P = (f, ...p) => { k.beginPath(); for (let i = 0; i < p.length; i += 2) k.lineTo(p[i], p[i + 1]); k.closePath(); k.fillStyle = f; k.fill(); }; rr(k, 0.6, 0.6, s - 1.2, s - 1.2, s * 0.1); k.save(); k.clip();
-    P(shade(col, 0.42), 0, 0, s, 0, s - b, b, b, b); P(shade(col, 0.16), 0, 0, b, b, b, s - b, 0, s); P(shade(col, -0.2), s, 0, s, s, s - b, s - b, s - b, b); P(shade(col, -0.38), 0, s, b, s - b, s - b, s - b, s, s);
-    const g = k.createLinearGradient(b, b, s - b, s - b); g.addColorStop(0, shade(col, 0.1)); g.addColorStop(1, shade(col, -0.05)); k.fillStyle = g; k.fillRect(b, b, s - 2 * b, s - 2 * b); k.restore();
+    const b = s * 0.16, P = (f, ...p) => { k.beginPath(); for (let i = 0; i < p.length; i += 2) k.lineTo(p[i], p[i + 1]); k.closePath(); k.fillStyle = f; k.fill(); }; rr(k, 0.4, 0.4, s - 0.8, s - 0.8, s * 0.13); k.fillStyle = shade(col, -0.55); k.fill(); rr(k, 1.2, 1.2, s - 2.4, s - 2.4, s * 0.11); k.save(); k.clip();
+    P(shade(col, 0.58), 0, 0, s, 0, s - b, b, b, b); P(shade(col, 0.28), 0, 0, b, b, b, s - b, 0, s); P(shade(col, -0.16), s, 0, s, s, s - b, s - b, s - b, b); P(shade(col, -0.38), 0, s, b, s - b, s - b, s - b, s, s);
+    let g = k.createLinearGradient(b, b, s - b, s - b); g.addColorStop(0, shade(col, 0.2)); g.addColorStop(0.5, col); g.addColorStop(1, shade(col, 0.1)); k.fillStyle = g; k.fillRect(b, b, s - 2 * b, s - 2 * b);
+    P('rgba(255,255,255,.2)', b, b, s - b, b, b, s - b); k.restore(); oval(k, s * 0.29, s * 0.25, s * 0.09, s * 0.05, 'rgba(255,255,255,.9)');
   }, 1), x, y);
 }
 /* 连绵的山坡，做远景用 */
